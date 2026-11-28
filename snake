@@ -1,0 +1,90 @@
+import 'dart:io';
+import 'dart:math';
+
+void main() {
+  int score = 0;
+
+  int x = 5;
+  int y = 5;
+
+  int foodX = Random().nextInt(10);
+  int foodY = Random().nextInt(10);
+
+  String direction = 'd';
+
+  List<int> snakeX = [5];
+  List<int> snakeY = [5];
+
+  bool gameOver = false;
+
+  while (!gameOver) {
+    // Рисуем игровое поле
+    for (int i = 0; i < 10; i++) {
+      for (int j = 0; j < 10; j++) {
+        if (i == y && j == x) {
+          stdout.write('O ');
+        } else if (i == foodY && j == foodX) {
+          stdout.write('* ');
+        } else {
+          stdout.write('. ');
+        }
+      }
+      print('');
+    }
+
+    print('Очки: $score');
+    print('Управление: W A S D');
+    print('Введи направление:');
+
+    String? input = stdin.readLineSync();
+
+    if (input != null && input.isNotEmpty) {
+      direction = input.toLowerCase();
+    }
+
+    // Движение змейки
+    if (direction == 'w') {
+      y--;
+    } else if (direction == 's') {
+      y++;
+    } else if (direction == 'a') {
+      x--;
+    } else if (direction == 'd') {
+      x++;
+    }
+
+    // Проверка столкновения со стеной
+    if (x < 0 || x >= 10 || y < 0 || y >= 10) {
+      gameOver = true;
+      break;
+    }
+
+    // Проверка еды
+    if (x == foodX && y == foodY) {
+      score++;
+
+      foodX = Random().nextInt(10);
+      foodY = Random().nextInt(10);
+    }
+
+    snakeX.add(x);
+    snakeY.add(y);
+
+    // Проверка столкновения с собой
+    if (snakeX.length > 1) {
+      for (int i = 0; i < snakeX.length - 1; i++) {
+        if (snakeX[i] == x && snakeY[i] == y) {
+          gameOver = true;
+        }
+      }
+    }
+
+    if (!gameOver && score == 0) {
+      snakeX.clear();
+      snakeY.clear();
+    }
+  }
+
+  print('ИГРА ОКОНЧЕНА!');
+  print('Твои очки: $score');
+}
